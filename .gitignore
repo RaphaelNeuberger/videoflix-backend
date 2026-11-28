@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+env/
+venv/
+.venv/
+
+# Database (never commit!)
+db.sqlite3
+db.sqlite3-journal
+
+# Uploaded and converted media files
+media/
+
+# Collected static files
+static/
+
+# Environment / secrets
+.env
+
+# Test coverage
+.coverage
+htmlcov/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Media created by the test suite
+test_media/
