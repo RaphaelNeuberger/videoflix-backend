@@ -1,0 +1,10 @@
+# Shell scripts must keep LF, otherwise the container cannot start them.
+*.sh text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+# Docker files are kept byte-identical to the Developer Akademie setup.
+backend.Dockerfile -text
+docker-compose.yml -text
+*.png binary
