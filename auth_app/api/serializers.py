@@ -27,6 +27,8 @@ class RegistrationSerializer(serializers.ModelSerializer):
     confirmed_password = serializers.CharField(write_only=True)
 
     class Meta:
+        """Fields of the registration request and response."""
+
         model = User
         fields = ["id", "email", "password", "confirmed_password"]
         extra_kwargs = {
