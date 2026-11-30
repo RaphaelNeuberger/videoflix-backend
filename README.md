@@ -129,6 +129,36 @@ Supported resolutions: `480p`, `720p`, `1080p`. Segment URLs also work
 without trailing slash, because the HLS player resolves the segment names of
 the playlist relative to the playlist URL.
 
+## Troubleshooting
+
+### No activation or reset e-mail arrives
+
+1. `DEFAULT_FROM_EMAIL` must be a sender address that is **verified at your
+   mail provider** (e.g. under *Senders* at Brevo, or the account address at
+   Gmail). Many providers accept mails from unverified senders but never
+   deliver them, so the container log still shows `Job OK`. A display name is
+   allowed: `DEFAULT_FROM_EMAIL=Videoflix <noreply@your-domain.com>`.
+2. Check the login data: `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` must be
+   the SMTP credentials of the provider (at Brevo the SMTP key starting with
+   `xsmtpsib-`, not the API key). Wrong values show
+   `SMTPAuthenticationError` in the container log.
+3. Remove `EMAIL_BACKEND` from `.env` (or set it to the SMTP backend);
+   with the console backend the e-mails are only printed to the log.
+4. After changing `.env`, recreate the container: `docker compose up -d`.
+5. Look into the spam folder.
+
+### Login fails with "Please check your inputs and try again."
+
+The e-mail address or the password is wrong. If the password is right but
+the account is not activated yet, the API answers with a message that asks
+to click the activation link.
+
+### A video does not appear in the frontend
+
+The video is shown as soon as the conversion is finished (`Is ready` in the
+admin). Errors of ffmpeg are visible in the container log and in the RQ
+dashboard.
+
 ## Tests and code quality
 
 ```bash
