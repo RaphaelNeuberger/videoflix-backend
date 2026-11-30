@@ -127,6 +127,13 @@ class ManifestTests(LoggedInMediaTestCase):
         response = self.client.get(self.manifest_url(resolution="1080p"))
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
+    def test_manifest_of_video_in_conversion_returns_404(self):
+        """A video that is still converted cannot be streamed yet."""
+        self.video.is_ready = False
+        self.video.save()
+        response = self.client.get(self.manifest_url())
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
     def test_manifest_requires_authentication(self):
         """Anonymous requests return 401."""
         self.client.cookies.clear()
@@ -172,6 +179,13 @@ class SegmentTests(LoggedInMediaTestCase):
             with self.subTest(segment=segment):
                 response = self.client.get(self.segment_url(segment))
                 self.assertEqual(response.status_code, 404)
+
+    def test_segment_of_video_in_conversion_returns_404(self):
+        """Segments of a video in conversion are not delivered."""
+        self.video.is_ready = False
+        self.video.save()
+        response = self.client.get(self.segment_url())
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_segment_requires_authentication(self):
         """Anonymous requests return 401."""

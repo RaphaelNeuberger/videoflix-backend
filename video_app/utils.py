@@ -30,7 +30,7 @@ def get_hls_file(video_id, resolution, file_name):
     """Return the path of an existing HLS file or raise 404."""
     if resolution not in settings.VIDEO_RESOLUTIONS:
         raise Http404("Unknown resolution.")
-    if not Video.objects.filter(pk=video_id).exists():
+    if not Video.objects.filter(pk=video_id, is_ready=True).exists():
         raise Http404("Video not found.")
     file_path = get_hls_dir(video_id, resolution) / file_name
     if not file_path.is_file():
