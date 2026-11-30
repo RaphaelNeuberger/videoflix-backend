@@ -6,6 +6,8 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from auth_app.api.serializers import INACTIVE_ERROR
+
 GENERIC_ERROR = "Please check your inputs and try again."
 LOGIN_BODY = {"email": "user@example.com", "password": "securepassword"}
 
@@ -77,6 +79,21 @@ class LoginTests(APITestCase):
         response = self.client.post(self.url, LOGIN_BODY)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertNotIn("access_token", response.cookies)
+
+    def test_inactive_user_is_told_to_activate(self):
+        """The right password of an inactive account names the reason."""
+        self.user.is_active = False
+        self.user.save()
+        response = self.client.post(self.url, LOGIN_BODY)
+        self.assertEqual(response.json(), {"detail": [INACTIVE_ERROR]})
+
+    def test_inactive_user_with_wrong_password_gets_generic_error(self):
+        """A wrong password never reveals that the account exists."""
+        self.user.is_active = False
+        self.user.save()
+        body = {**LOGIN_BODY, "password": "wrongpassword"}
+        response = self.client.post(self.url, body)
+        self.assertEqual(response.json(), {"detail": [GENERIC_ERROR]})
 
     def test_login_rejects_missing_fields(self):
         """An empty body returns 400."""

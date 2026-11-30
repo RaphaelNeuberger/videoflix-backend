@@ -10,6 +10,10 @@ from django.contrib.auth.password_validation import (
 from rest_framework import serializers
 
 GENERIC_ERROR = "Please check your inputs and try again."
+INACTIVE_ERROR = (
+    "Your account is not activated yet. Please click the link in the "
+    "activation email we sent you."
+)
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$")
 
 
@@ -74,13 +78,22 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
 
     def validate(self, attrs):
-        """Return the user or one generic error for every failure."""
+        """Return the user or an error without revealing accounts."""
         email = attrs["email"].strip().lower()
         user = authenticate(username=email, password=attrs["password"])
         if user is None:
-            raise serializers.ValidationError({"detail": GENERIC_ERROR})
+            raise serializers.ValidationError(
+                {"detail": self.get_error_message(email, attrs["password"])}
+            )
         attrs["user"] = user
         return attrs
+
+    def get_error_message(self, email, password):
+        """Name the missing activation only if the password is right."""
+        user = User.objects.filter(username=email).first()
+        if user and not user.is_active and user.check_password(password):
+            return INACTIVE_ERROR
+        return GENERIC_ERROR
 
 
 class PasswordResetSerializer(serializers.Serializer):
